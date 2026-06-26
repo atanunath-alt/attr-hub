@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FY27/28 Key Attritions — Executive Summary</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f4f6f9; color: #1a1a2e; font-size: 13px; }
+  .header { background: linear-gradient(135deg, #0b2d6b 0%, #1a5cad 100%); color: white; padding: 28px 36px 24px; }
+  .header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+  .header p { margin-top: 6px; font-size: 12px; opacity: 0.8; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px 28px; }
+
+  /* Scorecard row */
+  .scorecard-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 24px; }
+  .scorecard { background: white; border-radius: 8px; padding: 16px 18px; border-left: 4px solid #ccc; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .scorecard.total { border-left-color: #0b2d6b; }
+  .scorecard.fins  { border-left-color: #1a73e8; }
+  .scorecard.tmt   { border-left-color: #34a853; }
+  .scorecard.cmi   { border-left-color: #fbbc04; }
+  .scorecard.esmb  { border-left-color: #ea4335; }
+  .scorecard .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #666; }
+  .scorecard .amount { font-size: 26px; font-weight: 700; margin-top: 4px; }
+  .scorecard.total .amount { color: #0b2d6b; }
+  .scorecard.fins  .amount { color: #1a73e8; }
+  .scorecard.tmt   .amount { color: #34a853; }
+  .scorecard.cmi   .amount { color: #d97706; }
+  .scorecard.esmb  .amount { color: #ea4335; }
+  .scorecard .sub  { font-size: 11px; color: #888; margin-top: 3px; }
+
+  /* Section headers */
+  .section { background: white; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); overflow: hidden; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid #e8ecf0; }
+  .section-header h2 { font-size: 14px; font-weight: 700; }
+  .section-header .seg-total { font-size: 13px; font-weight: 700; }
+  .fins-hdr  { background: #eff6ff; border-left: 4px solid #1a73e8; }
+  .tmt-hdr   { background: #f0fdf4; border-left: 4px solid #34a853; }
+  .cmi-hdr   { background: #fffbeb; border-left: 4px solid #fbbc04; }
+  .esmb-hdr  { background: #fef2f2; border-left: 4px solid #ea4335; }
+
+  /* Summary pills row inside section */
+  .pill-row { display: flex; gap: 10px; padding: 12px 20px; background: #fafbfc; border-bottom: 1px solid #e8ecf0; flex-wrap: wrap; }
+  .pill { background: #e8ecf0; border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 600; }
+  .pill.core    { background: #dbeafe; color: #1e40af; }
+  .pill.mc      { background: #dcfce7; color: #166534; }
+  .pill.mule    { background: #fef3c7; color: #92400e; }
+  .pill.tableau { background: #ede9fe; color: #5b21b6; }
+  .pill.oncycle   { background: #fee2e2; color: #991b1b; }
+  .pill.offcycle  { background: #fef9c3; color: #713f12; }
+
+  /* Quarter tabs */
+  .quarters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-bottom: 1px solid #e8ecf0; }
+  .q-block { padding: 8px 16px; border-right: 1px solid #e8ecf0; }
+  .q-block:last-child { border-right: none; }
+  .q-block .q-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #888; letter-spacing: 0.5px; }
+  .q-block .q-amt  { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-top: 2px; }
+  .q-block .q-n    { font-size: 10px; color: #aaa; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead tr { background: #f1f5f9; }
+  thead th { padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid #f1f5f9; }
+  tbody tr:hover { background: #fafbfc; }
+  td { padding: 7px 12px; vertical-align: middle; }
+  .company { font-weight: 600; }
+  .attrition-val { font-weight: 700; color: #dc2626; }
+  .attrition-high { color: #b91c1c; font-size: 13px; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+  .badge.core    { background: #dbeafe; color: #1e40af; }
+  .badge.mc      { background: #dcfce7; color: #166534; }
+  .badge.mule    { background: #fef3c7; color: #92400e; }
+  .badge.tableau { background: #ede9fe; color: #5b21b6; }
+  .badge.oncycle   { background: #fee2e2; color: #991b1b; }
+  .badge.offcycle  { background: #fef9c3; color: #713f12; }
+  .badge.closed  { background: #e5e7eb; color: #374151; }
+  .q-tag { font-size: 10px; color: #64748b; white-space: nowrap; }
+
+  /* Sub-table heading for quarter grouping */
+  .q-row-hdr td { background: #f8fafc; font-weight: 700; font-size: 11px; color: #475569; padding: 5px 12px; border-top: 2px solid #e2e8f0; letter-spacing: 0.3px; }
+
+  .note { font-size: 11px; color: #94a3b8; padding: 8px 20px 12px; }
+  .flag { color: #dc2626; font-weight: 700; }
+
+  /* Charts section */
+  .charts-section { margin-bottom: 24px; }
+  .charts-section h2 { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 14px; }
+  .charts-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .charts-grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-card { background: white; border-radius: 8px; padding: 18px 20px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .chart-card h3 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #64748b; margin-bottom: 14px; }
+  .chart-wrap { position: relative; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>FY27/28 Key Attritions — Executive Summary</h1>
+  <p>Salesforce India &nbsp;|&nbsp; Segments: FINS · TMT HRE · CMI · ESMB &nbsp;|&nbsp; As of June 2026</p>
+</div>
+
+<div class="container">
+
+  <!-- Scorecards -->
+  <div class="scorecard-row">
+    <div class="scorecard total">
+      <div class="label">Total At-Risk</div>
+      <div class="amount">~$30.1M</div>
+      <div class="sub">Across all 4 segments</div>
+    </div>
+    <div class="scorecard fins">
+      <div class="label">FINS</div>
+      <div class="amount">~$11.0M</div>
+      <div class="sub">19 accounts · 37% of total</div>
+    </div>
+    <div class="scorecard tmt">
+      <div class="label">TMT HRE</div>
+      <div class="amount">~$8.9M</div>
+      <div class="sub">20 accounts · 30% of total</div>
+    </div>
+    <div class="scorecard cmi">
+      <div class="label">CMI</div>
+      <div class="amount">~$9.2M</div>
+      <div class="sub">24 accounts · 31% of total</div>
+    </div>
+    <div class="scorecard esmb">
+      <div class="label">ESMB</div>
+      <div class="amount">~$1.0M</div>
+      <div class="sub">19 accounts · 3% of total</div>
+    </div>
+  </div>
+
+
+  <!-- ══════════════════ CHARTS ══════════════════ -->
+  <div class="charts-section">
+    <h2>Attrition Forecast — Visual Summary</h2>
+
+    <!-- Row 1: Quarter stacked bar (wide) + Donut type -->
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <h3>Attrition by Quarter &amp; Segment ($M)</h3>
+        <div class="chart-wrap" style="height:240px"><canvas id="chartQuarter"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Oncycle vs Off-Cycle Split ($M)</h3>
+        <div class="chart-wrap" style="height:240px"><canvas id="chartType"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Row 2: Cloud horizontal bar (wide) + Cloud donut -->
+    <div class="charts-grid-2">
+      <div class="chart-card">
+        <h3>Attrition by Book of Business / Cloud ($M)</h3>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartCloud"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Cloud Mix by Segment ($M) — Stacked</h3>
+        <div class="chart-wrap" style="height:200px"><canvas id="chartCloudSegment"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ FINS ══════════════════ -->
+  <div class="section">
+    <div class="section-header fins-hdr">
+      <h2>🏦 FINS — Financial Services</h2>
+      <span class="seg-total" style="color:#1a73e8">~$11.0M Attrition Forecast</span>
+    </div>
+    <div class="pill-row">
+      <span class="pill core">Core ~$5.5M</span>
+      <span class="pill mc">Marketing Cloud ~$3.2M</span>
+      <span class="pill mule">MuleSoft ~$1.7M</span>
+      <span class="pill tableau">Tableau ~$0.7M</span>
+      <span style="margin-left:auto"></span>
+      <span class="pill oncycle">Oncycle ~$10.5M</span>
+      <span class="pill offcycle">Off-Cycle ~$0.5M</span>
+    </div>
+    <div class="quarters">
+      <div class="q-block"><div class="q-label">FY27 Q2 (May–Jul)</div><div class="q-amt">~$0.2M</div><div class="q-n">1 account</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q3 (Aug–Oct)</div><div class="q-amt">~$1.3M</div><div class="q-n">2 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q4 (Nov–Jan)</div><div class="q-amt">~$8.5M</div><div class="q-n">14 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY28 Q1 (Feb–Apr)</div><div class="q-amt">~$0.9M</div><div class="q-n">2 accounts</div></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Company</th><th>Book of Business</th><th>Type</th><th>Renewal Date</th><th>Quarter</th><th>Attrition Forecast</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q2 — May–Jul 2026</td></tr>
+        <tr>
+          <td class="company">Pine Labs Private Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Aug 28, 2025 ⚠️</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.20M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q3 — Aug–Oct 2026</td></tr>
+        <tr>
+          <td class="company">HERO FINCORP LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Oct 15, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.73M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">RBL BANK LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Sep 28, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.60M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q4 — Nov 2026–Jan 2027</td></tr>
+        <tr>
+          <td class="company flag">Pb Fintech Limited</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 21, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val attrition-high">$2.44M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">TVS MOTOR SERVICES LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 30, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$1.10M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">HDFC BANK LIMITED</td>
+          <td><span class="badge mule">MuleSoft</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 1, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.90M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Walmart Inc.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.67M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ProSiebenSat1</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Nov 30, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.50M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">SUMITOMO MITSUI FINANCIAL GR.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jan 31, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.50M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">WhizDm Innovations Private Ltd.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.43M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ASK INVESTMENT MANAGERS</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Nov 30, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.41M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ANDERSON AND ANDERSON</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Nov 6, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.40M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">AXIS BANK LIMITED</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 27, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.29M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Tata Aig General Insurance Corp.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 30, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.28M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">DMI Finance Private Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 28, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.28M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">The Federal Bank</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.24M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Five Star Business Finance Ltd.</td>
+          <td><span class="badge mule">MuleSoft</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 12, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.10M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY28 Q1 — Feb–Apr 2027</td></tr>
+        <tr>
+          <td class="company">Aavas Financiers Ltd.</td>
+          <td><span class="badge mule">MuleSoft</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Feb 13, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">~$0.70M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Au Small Finance Bank Ltd.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>May 31, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">$0.24M</td>
+          <td>Open</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">⚠️ Pine Labs renewal date (Aug 2025) appears past due — verify status. Values marked ~ are estimates from dashboard.</p>
+  </div>
+
+
+  <!-- ══════════════════ TMT HRE ══════════════════ -->
+  <div class="section">
+    <div class="section-header tmt-hdr">
+      <h2>📡 TMT HRE — Technology, Media, Telecom & High Real Estate</h2>
+      <span class="seg-total" style="color:#34a853">~$8.9M Attrition Forecast</span>
+    </div>
+    <div class="pill-row">
+      <span class="pill core">Core ~$8.3M</span>
+      <span class="pill mc">Marketing Cloud ~$0.3M</span>
+      <span class="pill tableau">Tableau ~$0.3M</span>
+      <span style="margin-left:auto"></span>
+      <span class="pill oncycle">Oncycle ~$8.3M</span>
+      <span class="pill offcycle">Off-Cycle ~$0.6M</span>
+    </div>
+    <div class="quarters">
+      <div class="q-block"><div class="q-label">FY27 Q2 (May–Jul)</div><div class="q-amt">~$1.3M</div><div class="q-n">6 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q3 (Aug–Oct)</div><div class="q-amt">~$1.2M</div><div class="q-n">2 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q4 (Nov–Jan)</div><div class="q-amt">~$5.9M</div><div class="q-n">9 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY28 Q1 (Feb–Apr)</div><div class="q-amt">~$0.5M</div><div class="q-n">3 accounts</div></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Company</th><th>Book of Business</th><th>Type</th><th>Renewal Date</th><th>Quarter</th><th>Attrition Forecast</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q2 — May–Jul 2026</td></tr>
+        <tr>
+          <td class="company">TATA TELE SERVICES LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 3, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.40M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Tata Realty and Infrastructure LL</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 22, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ANKA INDUSTRIES PRIVATE LTD.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">KPIT Technologies Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">General Administration &amp; Public G.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 27, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.15M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">NATCO PHARMA LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jun 10, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.10M</td>
+          <td><span class="badge closed">Closed</span></td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q3 — Aug–Oct 2026</td></tr>
+        <tr>
+          <td class="company">BHARTI AIRTEL LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Sep 6, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">~$1.10M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">BYJUS LEARNING LLP</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Oct 30, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.13M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q4 — Nov 2026–Jan 2027</td></tr>
+        <tr>
+          <td class="company flag">Genpact Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 13, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val attrition-high">$4.00M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">WNS DIGITAL PRIVATE LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.50M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">NIIT LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 29, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.38M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Manipal Academy of Higher Edu.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 30, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.30M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">SAMSUNG FAMILY OFFICE PLL</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 11, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Novo Nordisk Fonden</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Godrej Software Limited</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 15, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.15M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Gen Digital Inc.</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 31, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.12M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY28 Q1 — Feb–Apr 2027</td></tr>
+        <tr>
+          <td class="company">WINGIFY SOFTWARE PRIVATE LTD.</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Feb 23, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ISOCRATES MADTech Private</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Feb 23, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">~$0.13M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">LAMBDATEST, INC.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Feb 23, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">$0.13M</td>
+          <td>Open</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ══════════════════ CMI ══════════════════ -->
+  <div class="section">
+    <div class="section-header cmi-hdr">
+      <h2>🏭 CMI — Consumer, Manufacturing & Industrial</h2>
+      <span class="seg-total" style="color:#d97706">~$9.2M Attrition Forecast</span>
+    </div>
+    <div class="pill-row">
+      <span class="pill core">Core ~$7.0M</span>
+      <span class="pill mc">Marketing Cloud ~$1.2M</span>
+      <span class="pill mule">MuleSoft ~$1.0M</span>
+      <span class="pill tableau">Tableau ~$0.3M</span>
+      <span style="margin-left:auto"></span>
+      <span class="pill oncycle">Oncycle ~$8.4M</span>
+      <span class="pill offcycle">Off-Cycle ~$0.8M</span>
+    </div>
+    <div class="quarters">
+      <div class="q-block"><div class="q-label">FY27 Q2 (May–Jul)</div><div class="q-amt">~$4.8M</div><div class="q-n">8 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q3 (Aug–Oct)</div><div class="q-amt">~$1.3M</div><div class="q-n">6 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q4 (Nov–Jan)</div><div class="q-amt">~$1.9M</div><div class="q-n">7 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY28 Q1 (Feb–Apr)</div><div class="q-amt">~$1.2M</div><div class="q-n">3 accounts</div></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Company</th><th>Book of Business</th><th>Type</th><th>Renewal Date</th><th>Quarter</th><th>Attrition Forecast</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q2 — May–Jul 2026</td></tr>
+        <tr>
+          <td class="company flag">Swiggy Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 20, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val attrition-high">$2.70M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">SUZUKI MOTOR CORPORATION</td>
+          <td><span class="badge mule">MuleSoft</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 19, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.67M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">MAHINDRA AND MAHINDRA LTD.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jul 13, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.40M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">CEAT LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.40M</td>
+          <td><span class="badge closed">Closed</span></td>
+        </tr>
+        <tr>
+          <td class="company">JSW STEEL LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 31, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.21M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Godrej Properties</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 10, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">KiranaKart Technologies Pvt. Ltd.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 14, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.10M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ORGANICUIT FRESH PRIVATE LTD.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.10M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q3 — Aug–Oct 2026</td></tr>
+        <tr>
+          <td class="company">Cummins Inc.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Aug 10, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.36M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">RELIANCE INDUSTRIES LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Oct 30, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.21M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">RELAXO FOOTWEARS Ltd.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Aug 12, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.19M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Euler Motors Ltd.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Aug 30, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.18M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">YOKOHAMA RUBBER COMPANY, LL</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Sep 30, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.17M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Thrillophilia Travel Solutions Pvt.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Oct 31, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.14M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q4 — Nov 2026–Jan 2027</td></tr>
+        <tr>
+          <td class="company">Page Industries Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 14, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.73M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Hyundai Motor Company</td>
+          <td><span class="badge mule">MuleSoft</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.38M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Eicher Motors Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.31M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Whirlpool Corporation</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Nov 10, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.20M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Puma Energy India Private Ltd.</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Nov 20, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">~$0.10M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">CARGILL INDIA</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.11M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Parag Milk Foods Ltd.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jan 28, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.11M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY28 Q1 — Feb–Apr 2027</td></tr>
+        <tr>
+          <td class="company">Ola Electric Mobility Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Apr 28, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">~$0.80M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">PANASONIC HOLDINGS CORP.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Feb 14, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">$0.31M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Hari Krishna Exports Pvt. Ltd.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Apr 21, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">$0.10M</td>
+          <td>Open</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- ══════════════════ ESMB ══════════════════ -->
+  <div class="section">
+    <div class="section-header esmb-hdr">
+      <h2>🏢 ESMB — Enterprise Small &amp; Medium Business</h2>
+      <span class="seg-total" style="color:#ea4335">~$1.0M Attrition Forecast</span>
+    </div>
+    <div class="pill-row">
+      <span class="pill core">Core ~$0.9M</span>
+      <span class="pill mc">Marketing Cloud ~$0.06M</span>
+      <span class="pill tableau">Tableau ~$0.15M</span>
+      <span style="margin-left:auto"></span>
+      <span class="pill oncycle">Oncycle ~$0.8M</span>
+      <span class="pill offcycle">Off-Cycle ~$0.1M</span>
+    </div>
+    <div class="quarters">
+      <div class="q-block"><div class="q-label">FY27 Q2 (May–Jul)</div><div class="q-amt">~$0.20M</div><div class="q-n">9 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q3 (Aug–Oct)</div><div class="q-amt">~$0.20M</div><div class="q-n">2 accounts</div></div>
+      <div class="q-block"><div class="q-label">FY27 Q4 (Nov–Jan)</div><div class="q-amt">~$0.02M</div><div class="q-n">1 account</div></div>
+      <div class="q-block"><div class="q-label">FY28 Q1–Q2 (Feb–Jul)</div><div class="q-amt">~$0.55M</div><div class="q-n">7 accounts</div></div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Company</th><th>Book of Business</th><th>Type</th><th>Renewal Date</th><th>Quarter</th><th>Attrition Forecast</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q2 — May–Jul 2026</td></tr>
+        <tr>
+          <td class="company">Daftar learning</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.03M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">QUBA ARCHITECTURAL PRODUCT.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 31, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.03M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">JOYN ZUDDL EXPERIENCES PRIVATE</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 14, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Wunderbar Kids Private Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Obara Group Incorporated</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 25, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">~$0.02M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Starapps Studio LLP</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">VIR KOTAK HOLDINGS PTE. LTD</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jul 15, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">ISOCRATES MADTech Private Ltd.</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 15, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">KATHREEFIS AI PRIVATE LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge offcycle">Off-Cycle</span></td>
+          <td>Jun 30, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q3 — Aug–Oct 2026</td></tr>
+        <tr>
+          <td class="company">Coastal Training Technologies Inc.</td>
+          <td><span class="badge tableau">Tableau</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Sep 5, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.15M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">KRYPT INDIA PRIVATE LIMITED</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Aug 10, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">$0.05M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY27 Q4 — Nov 2026–Jan 2027</td></tr>
+        <tr>
+          <td class="company">SAILFIN TECHNOLOGIES PRIVATE</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Dec 31, 2026</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$0.02M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY28 Q1 — Feb–Apr 2027</td></tr>
+        <tr>
+          <td class="company">B2B Data Partners</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Apr 28, 2027</td>
+          <td class="q-tag">FY28 Q1</td>
+          <td class="attrition-val">~$0.05M</td>
+          <td>Open</td>
+        </tr>
+
+        <tr class="q-row-hdr"><td colspan="7">FY28 Q2 — May–Jul 2027</td></tr>
+        <tr>
+          <td class="company flag">Prudential Financial, Inc.</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 4, 2027</td>
+          <td class="q-tag">FY28 Q2</td>
+          <td class="attrition-val attrition-high">$0.33M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Bsrep III Holdings (Difc) Limited</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 2, 2027</td>
+          <td class="q-tag">FY28 Q2</td>
+          <td class="attrition-val">$0.06M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Smeet Creative</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jul 6, 2027</td>
+          <td class="q-tag">FY28 Q2</td>
+          <td class="attrition-val">~$0.05M</td>
+          <td>Open</td>
+        </tr>
+        <tr>
+          <td class="company">Zoom Insurance Brokers P Ltd</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 2, 2027</td>
+          <td class="q-tag">FY28 Q2</td>
+          <td class="attrition-val">$0.03M</td>
+          <td><span class="badge closed">Closed</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Note: RENOIR MANAGEMENT (Nov 2027) and TAH TC DISTRIBUTION (Jul 2027) each ~$0.02M not shown — FY28 Q2/Q3 tail risk.</p>
+  </div>
+
+
+  <!-- Key Watch List -->
+  <div class="section">
+    <div class="section-header" style="background:#fff7ed; border-left:4px solid #ea580c;">
+      <h2>🔴 Top Attrition Risks — Watch List</h2>
+      <span style="font-size:12px; color:#ea580c; font-weight:600;">Accounts &gt;$1M Attrition Forecast</span>
+    </div>
+    <table>
+      <thead><tr>
+        <th>#</th><th>Company</th><th>Segment</th><th>Book of Business</th><th>Type</th><th>Renewal Date</th><th>Quarter</th><th>Attrition Forecast</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td class="company flag">Pb Fintech Limited</td>
+          <td>FINS</td>
+          <td><span class="badge mc">Marketing Cloud</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 21, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val attrition-high">$2.44M</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td class="company flag">Swiggy Limited</td>
+          <td>CMI</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jun 20, 2026</td>
+          <td class="q-tag">FY27 Q2</td>
+          <td class="attrition-val attrition-high">$2.70M</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td class="company flag">Genpact Limited</td>
+          <td>TMT HRE</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 13, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val attrition-high">$4.00M</td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td class="company">TVS MOTOR SERVICES LIMITED</td>
+          <td>FINS</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Jan 30, 2027</td>
+          <td class="q-tag">FY27 Q4</td>
+          <td class="attrition-val">$1.10M</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td class="company">BHARTI AIRTEL LIMITED</td>
+          <td>TMT HRE</td>
+          <td><span class="badge core">Core</span></td>
+          <td><span class="badge oncycle">Oncycle</span></td>
+          <td>Sep 6, 2026</td>
+          <td class="q-tag">FY27 Q3</td>
+          <td class="attrition-val">~$1.10M</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">Sorted by attrition forecast. ~ indicates estimated value from dashboard rendering. Fiscal quarters based on Salesforce FY (Feb 1 – Jan 31).</p>
+  </div>
+
+
+  <!-- ══════════════════ TOP 10 PER SEGMENT ══════════════════ -->
+  <div class="section" style="margin-top:8px;">
+    <div class="section-header" style="background:#f8fafc; border-left:4px solid #0b2d6b;">
+      <h2>📊 Top 10 Attritions by Segment</h2>
+      <span style="font-size:12px;color:#64748b;font-weight:600;">Ranked by Attrition Forecast (highest first)</span>
+    </div>
+
+    <!-- ── FINS Top 10 ── -->
+    <div style="padding:16px 20px 4px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:#1a73e8;display:inline-block;"></span>
+        <span style="font-size:13px;font-weight:700;color:#1a73e8;">FINS — Financial Services · Top 10</span>
+        <span style="margin-left:auto;font-size:11px;color:#94a3b8;">Top 10 represent ~99% of segment attrition</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:28px">#</th>
+          <th>Company</th>
+          <th>Book of Business</th>
+          <th>Type</th>
+          <th>Renewal Date</th>
+          <th>Quarter</th>
+          <th>Attrition Forecast</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td style="color:#94a3b8">1</td>
+            <td class="company flag">Pb Fintech Limited</td>
+            <td><span class="badge mc">Marketing Cloud</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jan 21, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val attrition-high">$2.44M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">2</td>
+            <td class="company">TVS Motor Services Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jan 30, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$1.10M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">3</td>
+            <td class="company">HDFC Bank Limited</td>
+            <td><span class="badge mule">MuleSoft</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 1, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">~$0.90M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">4</td>
+            <td class="company">HERO FINCORP LIMITED</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Oct 15, 2026</td><td class="q-tag">FY27 Q3</td>
+            <td class="attrition-val">$0.73M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">5</td>
+            <td class="company">Aavas Financiers Ltd.</td>
+            <td><span class="badge mule">MuleSoft</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Feb 13, 2027</td><td class="q-tag">FY28 Q1</td>
+            <td class="attrition-val">~$0.70M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">6</td>
+            <td class="company">Walmart Inc.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 31, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$0.67M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">7</td>
+            <td class="company">RBL Bank Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Sep 28, 2026</td><td class="q-tag">FY27 Q3</td>
+            <td class="attrition-val">$0.60M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">8</td>
+            <td class="company">ProSiebenSat1</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Nov 30, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">~$0.50M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">9</td>
+            <td class="company">Sumitomo Mitsui Financial Gr.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge offcycle">Off-Cycle</span></td>
+            <td>Jan 31, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">~$0.50M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">10</td>
+            <td class="company">WhizDm Innovations Private Ltd.</td>
+            <td><span class="badge mc">Marketing Cloud</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 31, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$0.43M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="height:1px;background:#e8ecf0;margin:16px 0 0;"></div>
+
+    <!-- ── TMT HRE Top 10 ── -->
+    <div style="padding:16px 20px 4px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:#34a853;display:inline-block;"></span>
+        <span style="font-size:13px;font-weight:700;color:#34a853;">TMT HRE — Technology, Media, Telecom &amp; High Real Estate · Top 10</span>
+        <span style="margin-left:auto;font-size:11px;color:#94a3b8;">Top 10 represent ~100% of segment attrition</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:28px">#</th>
+          <th>Company</th>
+          <th>Book of Business</th>
+          <th>Type</th>
+          <th>Renewal Date</th>
+          <th>Quarter</th>
+          <th>Attrition Forecast</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td style="color:#94a3b8">1</td>
+            <td class="company flag">Genpact Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jan 13, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val attrition-high">$4.00M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">2</td>
+            <td class="company">Bharti Airtel Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Sep 6, 2026</td><td class="q-tag">FY27 Q3</td>
+            <td class="attrition-val">~$1.10M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">3</td>
+            <td class="company">WNS Digital Private Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 31, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">~$0.50M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">4</td>
+            <td class="company">TATA TELE Services Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jul 3, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.40M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">5</td>
+            <td class="company">NIIT Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jan 29, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$0.38M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">6</td>
+            <td class="company">Manipal Academy of Higher Edu.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jan 30, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">~$0.30M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">7</td>
+            <td class="company">KPIT Technologies Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge offcycle">Off-Cycle</span></td>
+            <td>Jun 30, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">$0.20M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">8</td>
+            <td class="company">ANKA Industries Private Ltd.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge offcycle">Off-Cycle</span></td>
+            <td>Jun 30, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.20M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">9</td>
+            <td class="company">Tata Realty and Infrastructure LL</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jul 22, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.20M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">10</td>
+            <td class="company">Samsung Family Office PLL</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 11, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">~$0.20M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="height:1px;background:#e8ecf0;margin:16px 0 0;"></div>
+
+    <!-- ── CMI Top 10 ── -->
+    <div style="padding:16px 20px 4px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>
+        <span style="font-size:13px;font-weight:700;color:#d97706;">CMI — Consumer, Manufacturing &amp; Industrial · Top 10</span>
+        <span style="margin-left:auto;font-size:11px;color:#94a3b8;">Top 10 represent ~97% of segment attrition</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:28px">#</th>
+          <th>Company</th>
+          <th>Book of Business</th>
+          <th>Type</th>
+          <th>Renewal Date</th>
+          <th>Quarter</th>
+          <th>Attrition Forecast</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td style="color:#94a3b8">1</td>
+            <td class="company flag">Swiggy Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 20, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val attrition-high">$2.70M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">2</td>
+            <td class="company">Ola Electric Mobility Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Apr 28, 2027</td><td class="q-tag">FY28 Q1</td>
+            <td class="attrition-val">~$0.80M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">3</td>
+            <td class="company">Page Industries Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jan 14, 2027</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$0.73M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">4</td>
+            <td class="company">Suzuki Motor Corporation</td>
+            <td><span class="badge mule">MuleSoft</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 19, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.67M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">5</td>
+            <td class="company">Mahindra and Mahindra Ltd.</td>
+            <td><span class="badge mc">Marketing Cloud</span></td>
+            <td><span class="badge offcycle">Off-Cycle</span></td>
+            <td>Jul 13, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.40M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">6</td>
+            <td class="company">CEAT Limited <span style="font-size:10px;color:#94a3b8">(Closed)</span></td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 30, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.40M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">7</td>
+            <td class="company">Hyundai Motor Company</td>
+            <td><span class="badge mule">MuleSoft</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 31, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$0.38M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">8</td>
+            <td class="company">Cummins Inc.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Aug 10, 2026</td><td class="q-tag">FY27 Q3</td>
+            <td class="attrition-val">$0.36M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">9</td>
+            <td class="company">Panasonic Holdings Corp.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Feb 14, 2027</td><td class="q-tag">FY28 Q1</td>
+            <td class="attrition-val">$0.31M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">10</td>
+            <td class="company">Eicher Motors Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Dec 31, 2026</td><td class="q-tag">FY27 Q4</td>
+            <td class="attrition-val">$0.31M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="height:1px;background:#e8ecf0;margin:16px 0 0;"></div>
+
+    <!-- ── ESMB Top 10 ── -->
+    <div style="padding:16px 20px 16px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span style="width:10px;height:10px;border-radius:50%;background:#ea4335;display:inline-block;"></span>
+        <span style="font-size:13px;font-weight:700;color:#ea4335;">ESMB — Enterprise Small &amp; Medium Business · Top 10</span>
+        <span style="margin-left:auto;font-size:11px;color:#94a3b8;">Top 10 cover majority of 19-account segment</span>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:28px">#</th>
+          <th>Company</th>
+          <th>Book of Business</th>
+          <th>Type</th>
+          <th>Renewal Date</th>
+          <th>Quarter</th>
+          <th>Attrition Forecast</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td style="color:#94a3b8">1</td>
+            <td class="company flag">Prudential Financial, Inc.</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jul 4, 2027</td><td class="q-tag">FY28 Q2</td>
+            <td class="attrition-val attrition-high">$0.33M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">2</td>
+            <td class="company">Coastal Training Technologies Inc.</td>
+            <td><span class="badge tableau">Tableau</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Sep 5, 2026</td><td class="q-tag">FY27 Q3</td>
+            <td class="attrition-val">$0.15M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">3</td>
+            <td class="company">Bsrep III Holdings (Difc) Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 2, 2027</td><td class="q-tag">FY28 Q2</td>
+            <td class="attrition-val">$0.06M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">4</td>
+            <td class="company">KRYPT India Private Limited</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Aug 10, 2026</td><td class="q-tag">FY27 Q3</td>
+            <td class="attrition-val">$0.05M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">5</td>
+            <td class="company">B2B Data Partners</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Apr 28, 2027</td><td class="q-tag">FY28 Q1</td>
+            <td class="attrition-val">~$0.05M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">6</td>
+            <td class="company">Smeet Creative</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jul 6, 2027</td><td class="q-tag">FY28 Q2</td>
+            <td class="attrition-val">~$0.05M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">7</td>
+            <td class="company">Daftar Learning</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 30, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">~$0.03M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">8</td>
+            <td class="company">QUBA Architectural Products</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jul 31, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">$0.03M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">9</td>
+            <td class="company">Zoom Insurance Brokers P Ltd <span style="font-size:10px;color:#94a3b8">(Closed)</span></td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 2, 2027</td><td class="q-tag">FY28 Q2</td>
+            <td class="attrition-val">$0.03M</td>
+          </tr>
+          <tr>
+            <td style="color:#94a3b8">10</td>
+            <td class="company">JOYN ZUDDL Experiences Private</td>
+            <td><span class="badge core">Core</span></td>
+            <td><span class="badge oncycle">Oncycle</span></td>
+            <td>Jun 14, 2026</td><td class="q-tag">FY27 Q2</td>
+            <td class="attrition-val">$0.02M</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">~ values are estimates from dashboard rendering. Closed accounts noted inline.</p>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+// ── Shared palette ────────────────────────────────────────────────
+const SEG_COLORS = {
+  FINS:    '#1a73e8',
+  'TMT HRE': '#34a853',
+  CMI:     '#f59e0b',
+  ESMB:    '#ea4335',
+};
+const CLOUD_COLORS = {
+  Core:               '#3b82f6',
+  'Marketing Cloud':  '#22c55e',
+  MuleSoft:           '#f59e0b',
+  Tableau:            '#a855f7',
+};
+
+Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+Chart.defaults.font.size   = 11;
+Chart.defaults.color       = '#64748b';
+
+const quarters = ['FY27 Q2', 'FY27 Q3', 'FY27 Q4', 'FY28 Q1', 'FY28 Q2'];
+
+// ── Chart 1: Attrition by Quarter & Segment (stacked bar) ────────
+// Values in $M
+const qData = {
+  FINS:      [0.20, 1.30, 8.50, 0.90, 0],
+  'TMT HRE': [1.30, 1.20, 5.90, 0.50, 0],
+  CMI:       [4.80, 1.30, 1.90, 1.20, 0],
+  ESMB:      [0.20, 0.20, 0.02, 0.05, 0.47],
+};
+
+new Chart(document.getElementById('chartQuarter'), {
+  type: 'bar',
+  data: {
+    labels: quarters,
+    datasets: Object.entries(qData).map(([seg, vals]) => ({
+      label: seg,
+      data: vals,
+      backgroundColor: SEG_COLORS[seg],
+      borderRadius: 3,
+      borderSkipped: false,
+    })),
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(2)}M` } },
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: {
+        stacked: true,
+        grid: { color: '#f1f5f9' },
+        ticks: { callback: v => `$${v}M` },
+        title: { display: true, text: '$M', font: { size: 10 } },
+      },
+    },
+  },
+});
+
+// ── Chart 2: Oncycle vs Off-Cycle donut ────────────────────────────
+// Total by type across all segments
+const typeData = {
+  Oncycle:    11.0 + 8.3 + 8.4 + 0.8,   // ~28.5
+  'Off-Cycle': 0.5 + 0.6 + 0.8 + 0.1,   // ~2.0
+};
+
+new Chart(document.getElementById('chartType'), {
+  type: 'doughnut',
+  data: {
+    labels: Object.keys(typeData),
+    datasets: [{
+      data: Object.values(typeData),
+      backgroundColor: ['#dc2626', '#f59e0b'],
+      borderWidth: 2,
+      borderColor: '#fff',
+      hoverOffset: 6,
+    }],
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: '62%',
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, padding: 14 } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+            const pct   = ((ctx.parsed / total) * 100).toFixed(0);
+            return ` ${ctx.label}: $${ctx.parsed.toFixed(1)}M (${pct}%)`;
+          },
+        },
+      },
+    },
+  },
+  plugins: [{
+    id: 'centerLabel',
+    beforeDraw(chart) {
+      const { width, height, ctx } = chart;
+      ctx.save();
+      const total = chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillStyle = '#1a1a2e';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`$${total.toFixed(1)}M`, width / 2, height / 2 - 10);
+      ctx.font = '10px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('Total', width / 2, height / 2 + 8);
+      ctx.restore();
+    },
+  }],
+});
+
+// ── Chart 3: Attrition by Cloud / Book of Business (horizontal bar) ──
+// Total across all segments per cloud product
+const cloudTotals = {
+  Core:               5.5 + 8.3 + 7.0 + 0.9,   // 21.7
+  'Marketing Cloud':  3.2 + 0.3 + 1.2 + 0.06,  //  4.76
+  MuleSoft:           1.7 + 0   + 1.0 + 0,      //  2.7
+  Tableau:            0.7 + 0.3 + 0.3 + 0.15,   //  1.45
+};
+
+new Chart(document.getElementById('chartCloud'), {
+  type: 'bar',
+  data: {
+    labels: Object.keys(cloudTotals),
+    datasets: [{
+      label: 'Attrition Forecast',
+      data: Object.values(cloudTotals),
+      backgroundColor: Object.keys(cloudTotals).map(k => CLOUD_COLORS[k]),
+      borderRadius: 4,
+      borderSkipped: false,
+    }],
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` $${ctx.parsed.x.toFixed(2)}M` } },
+    },
+    scales: {
+      x: {
+        grid: { color: '#f1f5f9' },
+        ticks: { callback: v => `$${v}M` },
+      },
+      y: { grid: { display: false } },
+    },
+  },
+});
+
+// ── Chart 4: Cloud mix by segment (grouped/stacked bar) ───────────
+const cloudBySegment = {
+  Core:              [5.5, 8.3, 7.0, 0.9],
+  'Marketing Cloud': [3.2, 0.3, 1.2, 0.06],
+  MuleSoft:          [1.7, 0,   1.0, 0],
+  Tableau:           [0.7, 0.3, 0.3, 0.15],
+};
+const segLabels = ['FINS', 'TMT HRE', 'CMI', 'ESMB'];
+
+new Chart(document.getElementById('chartCloudSegment'), {
+  type: 'bar',
+  data: {
+    labels: segLabels,
+    datasets: Object.entries(cloudBySegment).map(([cloud, vals]) => ({
+      label: cloud,
+      data: vals,
+      backgroundColor: CLOUD_COLORS[cloud],
+      borderRadius: 3,
+      borderSkipped: false,
+    })),
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: $${ctx.parsed.y.toFixed(2)}M` } },
+    },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: {
+        stacked: true,
+        grid: { color: '#f1f5f9' },
+        ticks: { callback: v => `$${v}M` },
+      },
+    },
+  },
+});
+</script>
+</body>
+</html>
